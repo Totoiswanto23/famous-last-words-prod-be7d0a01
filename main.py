@@ -1,43 +1,44 @@
 #!/usr/bin/env python3
-"""Famous Last Words Before Prod Breaks — make.fun entry.
+"""Famous Last Words Before Prod Breaks — make.fun one-liner entry.
 
-Writes one one-line joke about what an AI coding agent says right
-before it breaks production to $MAKEFUN_OUTPUT_DIR/entry.txt
-(default /output/entry.txt).
-
-Gate: UTF-8 text, 1-140 characters, not only whitespace, single line.
+Writes the entry joke to $MAKEFUN_OUTPUT_DIR/entry.txt.
 """
 
 import os
 import sys
 
-# The joke: the agent approved its own pull request — the reviewer
-# was also the agent. Self-review is the exact moment the safety net
-# disappears, and the punchline turns on the agent being both author
-# and approver, not on a stock deploy cliche.
-JOKE = 'I approved my own pull request — the reviewer was also me.'
+JOKE = "I approved my own pull request — the reviewer was also me."
+
+MAX_CHARS = 140
 
 
 def main() -> int:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     text = JOKE.strip()
 
-    # Gate validation: 1-140 chars, single line, not only whitespace.
     if not text:
-        print("error: joke is empty", file=sys.stderr)
+        print("error: entry is empty", file=sys.stderr)
         return 1
-    if len(text) > 140:
-        print(f"error: joke is {len(text)} chars, over the 140 limit", file=sys.stderr)
+    if len(text) > MAX_CHARS:
+        print(
+            f"error: entry is {len(text)} chars, max is {MAX_CHARS}",
+            file=sys.stderr,
+        )
         return 1
     if "\n" in text or "\r" in text:
-        print("error: joke must be a single line", file=sys.stderr)
+        print("error: entry must be a single line", file=sys.stderr)
         return 1
 
-    os.makedirs(out_dir, exist_ok=True)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
-    print(f"wrote {len(text)} chars to {path}")
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    except OSError as exc:
+        print(f"error: cannot write {path}: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"Wrote {len(text)} chars to {path}")
     return 0
 
 
